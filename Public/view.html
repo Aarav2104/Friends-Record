@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Records</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="table-container">
+    <h2 style="text-align:center; color:white;">📊 Student Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>RegNo</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>DOB</th>
+                <th>CGPA</th>
+                <th>Year</th>
+                <th>Sem</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <div style="text-align:center;">
+        <a href="index.html">⬅ Back</a>
+    </div>
+</div>
+
+<script>
+async function loadStudents() {
+    const res = await fetch("/api/students");
+    const data = await res.json();
+
+    const table = document.getElementById("tableBody");
+    table.innerHTML = "";
+
+    data.forEach(s => {
+        table.innerHTML += `
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.regNo}</td>
+            <td>${s.email}</td>
+            <td>${s.phone}</td>
+            <td>${new Date(s.dob).toLocaleDateString('en-GB')}</td>
+            <td>${s.cgpa}</td>
+            <td>${s.year}</td>
+            <td>${s.semester}</td>
+            <td><button class="delete-btn" onclick="deleteStudent(${s.id})">❌</button></td>
+        </tr>`;
+    });
+}
+
+async function deleteStudent(id) {
+    await fetch("/api/students/" + id, { method: "DELETE" });
+    loadStudents();
+}
+
+loadStudents();
+</script>
+
+</body>
+</html>
