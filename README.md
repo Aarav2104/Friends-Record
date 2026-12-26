@@ -1,161 +1,123 @@
-# 👥 Friends Record Management System
+# Friends Record
 
-A full-stack web application built using Node.js, Express, and MySQL to manage friends' records efficiently. This project allows users to perform CRUD (Create, Read, Update, Delete) operations with a secure backend setup.
+A small full-stack app for keeping your friends' and classmates' details in one place: contact details, registration number, date of birth, CGPA, year and semester.
 
----
+Built with Node.js, Express and MySQL, with a plain HTML, CSS and JavaScript front end (no build step).
 
-## 🚀 Features
+## Features
 
-* ➕ Add new friend records
-* 📋 View all records
-* ✏️ Update existing records
-* ❌ Delete records
-* 🔐 Secure database connection using environment variables
-* 📂 Organised backend using routes
+- Add, edit and delete records from a single dashboard
+- Search by name, registration number, email or phone (press `/` to jump to search)
+- Filter by year and semester, sort by any column, 10 records per page
+- Summary of total records, average CGPA and how many people are in each year
+- Delete with a 6-second Undo
+- Export the current list to CSV (opens cleanly in Excel or Google Sheets)
+- Light and dark themes, and a card layout on phones
+- Form checks in the browser and again on the server, with a clear message beside each field
+- Safe by default: record text is never inserted as HTML, SQL uses placeholders, and database errors stay in the server log
 
----
+## Tech stack
 
-## 🛠️ Tech Stack
+- **Front end:** HTML, CSS, JavaScript
+- **Back end:** Node.js, Express
+- **Database:** MySQL (via `mysql2`)
 
-* **Frontend:** HTML, CSS, JavaScript
-* **Backend:** Node.js, Express.js
-* **Database:** MySQL
-* **Version Control:** Git & GitHub
-
----
-
-## 📁 Project Structure
+## Project structure
 
 ```
-Friends Record Website/
-│
-├── Public/                # Frontend files
-│   ├── index.html
-│   ├── view.html
+Friends-Record/
+├── Public/                 Front end
+│   ├── index.html          Dashboard
 │   ├── style.css
-│   └── script.js
-│
-├── Routes/                # API routes
-│   └── studentRoutes.js
-│
-├── db.js                  # Database connection
-├── server.js              # Main server file
-├── .env                   # Environment variables (not uploaded)
-├── .gitignore
+│   ├── app.js
+│   └── view.html           Old link, now redirects to index.html
+├── Routes/
+│   ├── studentRoutes.js    REST API for records
+│   └── validate.js         Field checks shared by create and update
+├── test/
+│   └── validate.test.js
+├── db.js                   MySQL connection pool
+├── server.js               Express server
+├── schema.sql              Database and table setup
+├── .env.example            Copy to .env and fill in
 └── package.json
 ```
 
----
+## Setup
 
-## 🔐 Environment Variables
+1. Clone the repository and install dependencies:
 
-Create a `.env` file in the root directory and add:
+```
+git clone https://github.com/Aarav2104/Friends-Record.git
+cd Friends-Record
+npm install
+```
+
+2. Create the database and table:
+
+```
+mysql -u root -p < schema.sql
+```
+
+3. Copy `.env.example` to `.env` and fill in your database details:
 
 ```
 DB_HOST=localhost
 DB_USER=app_user
 DB_PASSWORD=your_password
 DB_NAME=friendsrecord
+PORT=3000
 ```
 
-> ⚠️ Do not upload `.env` to GitHub
+`.env` is in `.gitignore`, so it never gets committed.
 
----
-
-## ⚙️ Installation & Setup
-
-1. Clone the repository:
+4. Start the server and open http://localhost:3000:
 
 ```
-git clone https://github.com/your-username/friends-record-system.git
+npm start
 ```
 
-2. Navigate to the project folder:
+5. Run the tests:
 
 ```
-cd friends-record-system
+npm test
 ```
 
-3. Install dependencies:
+### Already have the old `students` table?
+
+The app uses the same table and columns as before, so existing records keep working. To block duplicate registration numbers, add a unique key once:
 
 ```
-npm install
+ALTER TABLE students ADD UNIQUE (regNo);
 ```
 
-4. Start the server:
+## API
 
-```
-node server.js
-```
+| Method | Path | What it does |
+| --- | --- | --- |
+| GET | `/api/students` | List all records |
+| GET | `/api/students/:id` | Get one record |
+| POST | `/api/students` | Add a record |
+| PUT | `/api/students/:id` | Update a record |
+| DELETE | `/api/students/:id` | Delete a record |
 
-5. Open in browser:
+Invalid input returns `400` with a message for each field, and a duplicate registration number returns `409`.
 
-```
-http://localhost:3000
-```
+## Security practices
 
----
+- Database credentials live in `.env`, never in the code
+- A limited MySQL user with only SELECT, INSERT, UPDATE and DELETE (see `schema.sql`)
+- Parameterised SQL queries
+- Record text rendered with `textContent`, so names can't run scripts
+- CSV export guards against spreadsheet formula injection
 
-## 🗄️ Database Setup
+## Next ideas
 
-1. Create database:
+- Sign-in so only you can see and change records
+- Import records from CSV
+- Deploy (for example Render with a hosted MySQL database) and add a live demo link here
 
-```
-CREATE DATABASE friendsrecord;
-```
-
-2. Create a table (example):
-
-```
-CREATE TABLE friends (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(100),
-    age INT,
-    email VARCHAR(100)
-);
-```
-
-3. Create a limited user (recommended):
-
-```
-CREATE USER 'app_user'@'localhost' IDENTIFIED BY 'your_password';
-GRANT SELECT, INSERT, UPDATE, DELETE ON friendsrecord.* TO 'app_user'@'localhost';
-```
-
----
-
-## 🔒 Security Practices
-
-* Used `.env` to store sensitive data
-* Avoided hardcoding database credentials
-* Implemented least privilege principle for database user
-
----
-
-## 📸 Demo
-
-👉 Run locally and test all CRUD operations
-
----
-
-## 📌 Future Improvements
-
-* Add an authentication system 🔑
-* Improve UI/UX design 🎨
-* Add search & filter functionality 🔍
-* Deploy using cloud services ☁️
-
----
-
-## 👨‍💻 Author
+## Author
 
 **Aarav Garg**
-BTech CSE | Frontend & Full Stack Developer
-
----
-
-## ⭐ Acknowledgement
-
-This project was developed as part of academic learning and to strengthen full-stack development skills.
-
----
+BTech CSE | Frontend and Full Stack Developer
